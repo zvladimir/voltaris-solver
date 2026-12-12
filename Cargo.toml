@@ -1,0 +1,33 @@
+[package]
+name = "voltaris-solver"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.85"
+authors = ["Vladimir Zibtsev <zibtsev.vladimir@gmail.com>"]
+description = "A standalone circuit solver: operating point and transient by Newton iteration on the nodal equations."
+license = "MIT"
+readme = "README.md"
+repository = "https://github.com/zvladimir/voltaris-solver"
+homepage = "https://github.com/zvladimir/voltaris-solver"
+keywords = ["spice", "circuit", "simulation", "solver", "electronics"]
+categories = ["simulation", "science"]
+
+[dependencies]
+# Only the sparse LU and the dense vector type are used; the array, random and NumPy
+# features of faer are not needed and would pull in a lot of extra dependencies.
+faer = { version = "0.24", default-features = false, features = ["std", "sparse-linalg"] }
+
+[lints.rust]
+unsafe_op_in_unsafe_fn = "warn"
+
+[lints.clippy]
+all = { level = "warn", priority = -1 }
+
+# Numeric code without optimization is 10 to 50 times slower, so dependencies are optimized
+# even in a debug build.
+[profile.dev.package."*"]
+opt-level = 2
+
+[profile.release]
+codegen-units = 1
+lto = "fat"
